@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trustr Prototype</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e5e7ef;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --good: #0f9f6e;
+      --good-soft: #e8fff5;
+      --warn: #d97706;
+      --warn-soft: #fff7e6;
+      --bad: #dc2626;
+      --bad-soft: #fff1f2;
+      --shadow: 0 20px 50px rgba(20, 25, 40, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.18), transparent 35%),
+        radial-gradient(circle at top right, rgba(15, 159, 110, 0.12), transparent 30%),
+        var(--bg);
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 24px auto 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #4f46e5, #0f9f6e);
+      color: white;
+      font-weight: 900;
+      font-size: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(20, 25, 40, 0.06);
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(229, 231, 239, 0.8);
+      padding: 8px;
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 10px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.18s ease;
+    }
+
+    .nav button:hover { background: rgba(79, 70, 229, 0.08); color: var(--primary-dark); }
+    .nav button.active { background: var(--primary); color: white; box-shadow: 0 12px 24px rgba(79, 70, 229, 0.22); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.5fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel, .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(229, 231, 239, 0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel { padding: 22px; }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      letter-spacing: -0.055em;
+      line-height: 1.05;
+    }
+
+    .hero p { margin: 0; color: var(--muted); line-height: 1.55; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      background: #f8f9ff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .stat strong { display: block; font-size: 24px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 14px;
+      margin: 16px 0 12px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.035em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-row input, .search-row select {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 14px;
+      padding: 11px 12px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-row input:focus, .search-row select:focus, textarea:focus {
+      border-color: rgba(79, 70, 229, 0.7);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 200px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .item-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: var(--primary-soft);
+    }
+
+    .item-title { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .desc { color: #344054; line-height: 1.45; margin: 0; font-size: 14px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag, .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .tag { color: #344054; background: #f2f4f7; border-color: #eaecf0; }
+    .available { background: var(--good-soft); color: var(--good); border-color: #b7f3d8; }
+    .requested { background: var(--warn-soft); color: var(--warn); border-color: #fedf89; }
+    .active-status { background: var(--primary-soft); color: var(--primary-dark); border-color: #c7d2fe; }
+    .returned { background: var(--good-soft); color: var(--good); border-color: #b7f3d8; }
+    .late { background: var(--bad-soft); color: var(--bad); border-color: #fecdd3; }
+    .lost { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .denied { background: #f2f4f7; color: #475467; border-color: #eaecf0; }
+    .pending-return { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+
+    .actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 13px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary { background: var(--primary); color: white; }
+    .btn.primary:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn.soft { background: #f2f4f7; color: #344054; }
+    .btn.soft:hover:not(:disabled) { background: #e8ebf2; }
+    .btn.good { background: var(--good); color: white; }
+    .btn.warn { background: var(--warn); color: white; }
+    .btn.bad { background: var(--bad); color: white; }
+    .btn.full { width: 100%; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .empty {
+      border: 1px dashed #cfd6e4;
+      border-radius: 20px;
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+      max-width: 680px;
+    }
+
+    label { font-weight: 800; font-size: 14px; color: #344054; }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 13px;
+      background: white;
+      color: var(--text);
+      outline: none;
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
+      line-height: 1.45;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(40px);
+      background: #111827;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 999px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 10;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(6px);
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.show { display: grid; }
+
+    .modal {
+      width: min(520px, 100%);
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 35px 90px rgba(15, 23, 42, 0.25);
+      padding: 20px;
+    }
+
+    .modal h3 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.04em; }
+    .modal p { color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+
+    .profile-card {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .big-avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 38px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #eef2ff, #dcfce7);
+      color: var(--primary-dark);
+      font-size: 54px;
+      font-weight: 900;
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .history-row:last-child { border-bottom: 0; }
+
+    @media (max-width: 900px) {
+      .hero, .two-col, .profile-card { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .grid, .stats, .form-row { grid-template-columns: 1fr; }
+      .history-row { grid-template-columns: 1fr; }
+      .hero h2 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <h1>Trustr</h1>
+          <p>Safe school borrowing, simple return tracking.</p>
+        </div>
+      </div>
+      <div class="user-pill">
+        <div class="avatar">M</div>
+        <div>
+          <strong>Mia Park</strong><br />
+          <span class="meta">Lincoln Middle School · 8th Grade</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav" aria-label="Main screens">
+      <button class="active" data-view="home">Home / Browse</button>
+      <button data-view="requests">Requests</button>
+      <button data-view="activeBorrows">My Active Borrows</button>
+      <button data-view="listItem">List Item</button>
+      <button data-view="profile">Profile</button>
+    </nav>
+
+    <main>
+      <section id="home" class="view active">
+        <div class="hero">
+          <div class="panel">
+            <h2>Borrow what you need. Return it with trust.</h2>
+            <p>Browse items from students in your school, send a borrow request, and track each item from request to return.</p>
+            <div class="stats" id="homeStats"></div>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0 0 10px;">Prototype logic</h3>
+            <p class="meta">Borrower sends request → lender accepts or denies → item becomes active → borrower sends return request → lender marks returned, late, or lost.</p>
+            <div class="actions" style="margin-top:16px;">
+              <button class="btn primary" onclick="showView('requests')">Review Requests</button>
+              <button class="btn soft" onclick="resetDemo()">Reset Demo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <h3>Browse available items</h3>
+            <p>Click “Request to Borrow” to test the borrower flow.</p>
+          </div>
+          <div class="search-row">
+            <input id="searchInput" placeholder="Search items..." oninput="renderHome()" />
+            <select id="categoryFilter" onchange="renderHome()">
+              <option value="all">All categories</option>
+              <option>School Supplies</option>
+              <option>Electronics</option>
+              <option>Sports</option>
+              <option>Books</option>
+            </select>
+          </div>
+        </div>
+        <div id="itemsGrid" class="grid"></div>
+      </section>
+
+      <section id="requests" class="view">
+        <div class="section-head">
+          <div>
+            <h3>Borrow request flow</h3>
+            <p>Outgoing requests are items Mia wants to borrow. Incoming requests are items Mia listed.</p>
+          </div>
+        </div>
+        <div class="notice">
+          This screen demonstrates both sides of the handshake: borrower request and lender accept / deny.
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="section-head"><h3>Outgoing requests</h3></div>
+            <div id="outgoingRequests" class="stack"></div>
+          </div>
+          <div>
+            <div class="section-head"><h3>Incoming requests</h3></div>
+            <div id="incomingRequests" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="activeBorrows" class="view">
+        <div class="section-head">
+          <div>
+            <h3>My active borrows</h3>
+            <p>Send a return request, then confirm whether it is returned, late, or lost.</p>
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="section-head"><h3>Borrowing from others</h3></div>
+            <div id="myBorrows" class="stack"></div>
+          </div>
+          <div>
+            <div class="section-head"><h3>My items lent out</h3></div>
+            <div id="lentOut" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="listItem" class="view">
+        <div class="panel">
+          <div class="section-head" style="margin-top:0;">
+            <div>
+              <h3>List an item to lend</h3>
+              <p>Add a mock item. It will appear on the Home / Browse screen.</p>
+            </div>
+          </div>
+          <form class="form" onsubmit="addItem(event)">
+            <div class="form-row">
+              <div>
+                <label for="itemName">Item name</label>
+                <input id="itemName" required placeholder="Example: TI-84 Calculator" />
+              </div>
+              <div>
+                <label for="itemCategory">Category</label>
+                <select id="itemCategory" required>
+                  <option>School Supplies</option>
+                  <option>Electronics</option>
+                  <option>Sports</option>
+                  <option>Books</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="itemEmoji">Icon</label>
+                <input id="itemEmoji" placeholder="Example: 📘" maxlength="3" />
+              </div>
+              <div>
+                <label for="maxDays">Max borrow days</label>
+                <select id="maxDays">
+                  <option value="1">1 day</option>
+                  <option value="3" selected>3 days</option>
+                  <option value="7">7 days</option>
+                  <option value="14">14 days</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="itemDescription">Description / condition</label>
+              <textarea id="itemDescription" required placeholder="Describe the item and any rules for borrowing it."></textarea>
+            </div>
+            <button class="btn primary" type="submit">Add to Trustr</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="profile" class="view">
+        <div class="panel profile-card">
+          <div class="big-avatar">M</div>
+          <div>
+            <h2 style="margin:0 0 6px;">Mia Park</h2>
+            <p class="meta">Lincoln Middle School · 8th Grade · Student account</p>
+            <div class="stats" id="profileStats"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:14px;">
+          <div class="section-head" style="margin-top:0;">
+            <div>
+              <h3>Activity history</h3>
+              <p>Completed or closed transactions appear here.</p>
+            </div>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="requestModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Request to borrow</h3>
+      <p id="modalDescription"></p>
+      <div class="form">
+        <div>
+          <label for="requestDays">Borrow for</label>
+          <select id="requestDays">
+            <option value="1">1 day</option>
+            <option value="3" selected>3 days</option>
+            <option value="7">7 days</option>
+          </select>
+        </div>
+        <div>
+          <label for="requestNote">Message to lender</label>
+          <textarea id="requestNote">Hi! Can I borrow this for class?</textarea>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="confirmBorrowRequest()">Send Request</button>
+          <button class="btn soft" onclick="closeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const currentUserId = "u1";
+    let selectedItemId = null;
+
+    const dayMs = 24 * 60 * 60 * 1000;
+    const startOfToday = () => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    };
+    const addDays = (date, days) => new Date(date.getTime() + days * dayMs);
+    const iso = (date) => date.toISOString().slice(0, 10);
+    const niceDate = (isoDate) => new Date(isoDate + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+    const initialData = () => {
+      const today = startOfToday();
+      return {
+        users: [
+          { id: "u1", name: "Mia Park", grade: "8th Grade", rating: 4.9 },
+          { id: "u2", name: "Ethan Lee", grade: "9th Grade", rating: 4.8 },
+          { id: "u3", name: "Yubin Kim", grade: "8th Grade", rating: 4.7 },
+          { id: "u4", name: "Arjun Patel", grade: "7th Grade", rating: 4.6 }
+        ],
+        items: [
+          { id: "i1", name: "Scientific Calculator", category: "School Supplies", icon: "🧮", lenderId: "u2", status: "available", maxDays: 3, description: "TI-style calculator for algebra or science tests. Please return with case." },
+          { id: "i2", name: "USB-C Charger", category: "Electronics", icon: "🔌", lenderId: "u1", status: "pending", maxDays: 1, description: "Fast charger. Please return before the end of the school day." },
+          { id: "i3", name: "Soccer Ball", category: "Sports", icon: "⚽", lenderId: "u3", status: "available", maxDays: 7, description: "Size 5 soccer ball for practice. Good condition." },
+          { id: "i4", name: "History Textbook", category: "Books", icon: "📘", lenderId: "u2", status: "active", maxDays: 7, description: "World History textbook, Chapter 8 tabs included." },
+          { id: "i5", name: "Graph Paper Notebook", category: "School Supplies", icon: "📓", lenderId: "u4", status: "available", maxDays: 3, description: "Almost new notebook with graph paper. Useful for math or robotics." },
+          { id: "i6", name: "Bluetooth Presenter", category: "Electronics", icon: "🖱️", lenderId: "u1", status: "available", maxDays: 3, description: "Slide clicker for class presentations." }
+        ],
+        transactions: [
+          {
+            id: "t1", itemId: "i4", borrowerId: "u1", lenderId: "u2", status: "active",
+            requestedDate: iso(addDays(today, -3)), acceptedDate: iso(addDays(today, -2)), borrowDate: iso(addDays(today, -2)), dueDate: iso(addDays(today, 1)), returnRequestDate: null,
+            note: "Need it for homework this week."
+          },
+          {
+            id: "t2", itemId: "i2", borrowerId: "u3", lenderId: "u1", status: "requested",
+            requestedDate: iso(today), acceptedDate: null, borrowDate: null, dueDate: iso(addDays(today, 1)), returnRequestDate: null,
+            note: "Can I borrow it during study hall?"
+          }
+        ]
+      };
+    };
+
+    let state = initialData();
+
+    const userById = (id) => state.users.find(u => u.id === id) || { name: "Unknown", rating: "-" };
+    const itemById = (id) => state.items.find(i => i.id === id);
+    const transactionByItem = (itemId) => state.transactions.find(t => t.itemId === itemId && !["returned", "denied", "lost"].includes(t.status));
+    const isPastDue = (dueDate) => new Date(dueDate + "T23:59:59") < new Date();
+
+    function statusLabel(status) {
+      const labels = {
+        available: ["Available", "available"],
+        requested: ["Requested", "requested"],
+        pending: ["Pending", "requested"],
+        active: ["Active", "active-status"],
+        pending_return: ["Return Requested", "pending-return"],
+        returned: ["Returned", "returned"],
+        late: ["Late", "late"],
+        lost: ["Lost", "lost"],
+        denied: ["Denied", "denied"]
+      };
+      const [text, cls] = labels[status] || [status, "tag"];
+      return `<span class="status ${cls}">${text}</span>`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      renderAll();
+    }
+
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.addEventListener("click", () => showView(button.dataset.view));
+    });
+
+    function renderAll() {
+      renderHome();
+      renderRequests();
+      renderBorrows();
+      renderProfile();
+    }
+
+    function renderHome() {
+      const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
+      const category = document.getElementById("categoryFilter")?.value || "all";
+      const availableItems = state.items.filter(item => item.status === "available" && item.lenderId !== currentUserId);
+      const activeCount = state.transactions.filter(t => t.status === "active" || t.status === "pending_return").length;
+      const requestCount = state.transactions.filter(t => t.status === "requested").length;
+      const returnedCount = state.transactions.filter(t => t.status === "returned").length;
+
+      document.getElementById("homeStats").innerHTML = `
+        <div class="stat"><strong>${availableItems.length}</strong><span>Available items</span></div>
+        <div class="stat"><strong>${requestCount}</strong><span>Open requests</span></div>
+        <div class="stat"><strong>${activeCount}</strong><span>Active borrows</span></div>
+      `;
+
+      const filtered = availableItems.filter(item => {
+        const matchesQuery = [item.name, item.description, item.category].join(" ").toLowerCase().includes(query);
+        const matchesCategory = category === "all" || item.category === category;
+        return matchesQuery && matchesCategory;
+      });
+
+      document.getElementById("itemsGrid").innerHTML = filtered.length ? filtered.map(itemCard).join("") : `<div class="empty" style="grid-column:1/-1;">No available items match your search.</div>`;
+    }
+
+    function itemCard(item) {
+      const lender = userById(item.lenderId);
+      return `
+        <article class="card">
+          <div class="item-top">
+            <div class="item-icon">${item.icon || "📦"}</div>
+            ${statusLabel(item.status)}
+          </div>
+          <div>
+            <h4 class="item-title">${item.name}</h4>
+            <div class="meta">Lender: ${lender.name} · ⭐ ${lender.rating}</div>
+          </div>
+          <p class="desc">${item.description}</p>
+          <div class="tags"><span class="tag">${item.category}</span><span class="tag">Max ${item.maxDays} days</span></div>
+          <div class="actions">
+            <button class="btn primary" onclick="openBorrowModal('${item.id}')">Request to Borrow</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function openBorrowModal(itemId) {
+      selectedItemId = itemId;
+      const item = itemById(itemId);
+      document.getElementById("modalDescription").textContent = `${item.icon} ${item.name} from ${userById(item.lenderId).name}. Max borrow length: ${item.maxDays} days.`;
+      document.getElementById("requestDays").value = String(Math.min(item.maxDays, 3));
+      document.getElementById("requestModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("requestModal").classList.remove("show");
+      selectedItemId = null;
+    }
+
+    function confirmBorrowRequest() {
+      const item = itemById(selectedItemId);
+      if (!item || item.status !== "available") return;
+      const days = Number(document.getElementById("requestDays").value);
+      const today = startOfToday();
+      const newTx = {
+        id: `t${Date.now()}`,
+        itemId: item.id,
+        borrowerId: currentUserId,
+        lenderId: item.lenderId,
+        status: "requested",
+        requestedDate: iso(today),
+        acceptedDate: null,
+        borrowDate: null,
+        dueDate: iso(addDays(today, days)),
+        returnRequestDate: null,
+        note: document.getElementById("requestNote").value.trim()
+      };
+      state.transactions.push(newTx);
+      item.status = "pending";
+      closeModal();
+      renderAll();
+      showToast("Borrow request sent.");
+      showView("requests");
+    }
+
+    function renderRequests() {
+      const outgoing = state.transactions.filter(t => t.borrowerId === currentUserId && t.status === "requested");
+      const incoming = state.transactions.filter(t => t.lenderId === currentUserId && t.status === "requested");
+      document.getElementById("outgoingRequests").innerHTML = outgoing.length ? outgoing.map(requestCard).join("") : `<div class="empty">No outgoing requests.</div>`;
+      document.getElementById("incomingRequests").innerHTML = incoming.length ? incoming.map(incomingRequestCard).join("") : `<div class="empty">No incoming requests.</div>`;
+    }
+
+    function requestCard(t) {
+      const item = itemById(t.itemId);
+      return `
+        <article class="card">
+          <div class="item-top"><div class="item-icon">${item.icon}</div>${statusLabel(t.status)}</div>
+          <div>
+            <h4 class="item-title">${item.name}</h4>
+            <div class="meta">Requested from ${userById(t.lenderId).name} on ${niceDate(t.requestedDate)} · Due if accepted: ${niceDate(t.dueDate)}</div>
+          </div>
+          <p class="desc">“${t.note || "No note"}”</p>
+          <div class="actions">
+            <button class="btn good" onclick="simulateAccept('${t.id}')">Demo: Lender Accepts</button>
+            <button class="btn soft" onclick="cancelRequest('${t.id}')">Cancel Request</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function incomingRequestCard(t) {
+      const item = itemById(t.itemId);
+      return `
+        <article class="card">
+          <div class="item-top"><div class="item-icon">${item.icon}</div>${statusLabel(t.status)}</div>
+          <div>
+            <h4 class="item-title">${item.name}</h4>
+            <div class="meta">Borrower: ${userById(t.borrowerId).name} · Requested ${niceDate(t.requestedDate)}</div>
+          </div>
+          <p class="desc">“${t.note || "No note"}”</p>
+          <div class="actions">
+            <button class="btn good" onclick="acceptRequest('${t.id}')">Accept</button>
+            <button class="btn bad" onclick="denyRequest('${t.id}')">Deny</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function acceptRequest(txId) {
+      const t = state.transactions.find(tx => tx.id === txId);
+      if (!t) return;
+      const item = itemById(t.itemId);
+      t.status = "active";
+      t.acceptedDate = iso(startOfToday());
+      t.borrowDate = iso(startOfToday());
+      item.status = "active";
+      renderAll();
+      showToast("Request accepted. Item is now active.");
+      showView("activeBorrows");
+    }
+
+    function simulateAccept(txId) {
+      acceptRequest(txId);
+    }
+
+    function denyRequest(txId) {
+      const t = state.transactions.find(tx => tx.id === txId);
+      if (!t) return;
+      const item = itemById(t.itemId);
+      t.status = "denied";
+      item.status = "available";
+      renderAll();
+      showToast("Request denied. Item is available again.");
+    }
+
+    function cancelRequest(txId) {
+      const t = state.transactions.find(tx => tx.id === txId);
+      if (!t) return;
+      itemById(t.itemId).status = "available";
+      state.transactions = state.transactions.filter(tx => tx.id !== txId);
+      renderAll();
+      showToast("Request canceled.");
+    }
+
+    function renderBorrows() {
+      const myBorrows = state.transactions.filter(t => t.borrowerId === currentUserId && ["active", "pending_return", "late"].includes(t.status));
+      const lentOut = state.transactions.filter(t => t.lenderId === currentUserId && ["active", "pending_return", "late"].includes(t.status));
+      document.getElementById("myBorrows").innerHTML = myBorrows.length ? myBorrows.map(activeBorrowCard).join("") : `<div class="empty">You are not currently borrowing anything.</div>`;
+      document.getElementById("lentOut").innerHTML = lentOut.length ? lentOut.map(lentOutCard).join("") : `<div class="empty">None of your items are currently lent out.</div>`;
+    }
+
+    function activeBorrowCard(t) {
+      const item = itemById(t.itemId);
+      const overdue = isPastDue(t.dueDate) && t.status !== "pending_return";
+      const displayStatus = overdue ? "late" : t.status;
+      return `
+        <article class="card">
+          <div class="item-top"><div class="item-icon">${item.icon}</div>${statusLabel(displayStatus)}</div>
+          <div>
+            <h4 class="item-title">${item.name}</h4>
+            <div class="meta">Lender: ${userById(t.lenderId).name} · Due ${niceDate(t.dueDate)}</div>
+          </div>
+          <p class="desc">${t.status === "pending_return" ? "Return request sent. Waiting for lender confirmation." : overdue ? "This borrow is past due. Send a return request or mark it late in the demo." : "Item is active. Return it by the due date."}</p>
+          <div class="actions">
+            ${t.status === "active" ? `<button class="btn primary" onclick="sendReturnRequest('${t.id}')">Send Return Request</button>` : ""}
+            ${t.status === "pending_return" ? `<button class="btn good" onclick="confirmReturned('${t.id}')">Demo: Lender Confirms Return</button>` : ""}
+            ${overdue ? `<button class="btn warn" onclick="markLate('${t.id}')">Mark Late</button>` : ""}
+            <button class="btn bad" onclick="markLost('${t.id}')">Mark Lost</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function lentOutCard(t) {
+      const item = itemById(t.itemId);
+      const overdue = isPastDue(t.dueDate) && t.status !== "pending_return";
+      const displayStatus = overdue ? "late" : t.status;
+      return `
+        <article class="card">
+          <div class="item-top"><div class="item-icon">${item.icon}</div>${statusLabel(displayStatus)}</div>
+          <div>
+            <h4 class="item-title">${item.name}</h4>
+            <div class="meta">Borrower: ${userById(t.borrowerId).name} · Due ${niceDate(t.dueDate)}</div>
+          </div>
+          <p class="desc">${t.status === "pending_return" ? "Borrower says the item was returned. Confirm after checking it." : overdue ? "This item is past due and has no return request yet." : "Your item is currently borrowed."}</p>
+          <div class="actions">
+            ${t.status === "pending_return" ? `<button class="btn good" onclick="confirmReturned('${t.id}')">Confirm Returned</button>` : ""}
+            ${overdue ? `<button class="btn warn" onclick="markLate('${t.id}')">Mark Late</button>` : ""}
+            <button class="btn bad" onclick="markLost('${t.id}')">Mark Lost</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function sendReturnRequest(txId) {
+      const t = state.transactions.find(tx => tx.id === txId);
+      if (!t) return;
+      t.status = "pending_return";
+      t.returnRequestDate = iso(startOfToday());
+      renderAll();
+      showToast("Return request sent.");
+    }
+
+    function confirmReturned(txId) {
+      const t = state.transactions.find(tx => tx.id === txId);
+      if (!t) return;
+      const requestDate = t.returnRequestDate || iso(startOfToday());
+      const requestedAfterDue = new Date(requestDate + "T00:00:00") > new Date(t.dueDate + "T23:59:59");
+      t.status = requestedAfterDue ? "late" : "returned";
+      t.confirmedDate = iso(startOfToday());
+      itemById(t.itemId).status = t.status === "returned" ? "available" : "available";
+      renderAll();
+      showToast(t.status === "late" ? "Marked late because return request was after due date." : "Item marked returned.");
+    }
+
+    function markLate(txId) {
+      const t = state.transactions.find(tx => tx.id === txId);
+      if (!t) return;
+      t.status = "late";
+      t.confirmedDate = iso(startOfToday());
+      itemById(t.itemId).status = "available";
+      renderAll();
+      showToast("Item marked late.");
+    }
+
+    function markLost(txId) {
+      if (!confirm("Are you sure you want to mark this item as lost?")) return;
+      const t = state.transactions.find(tx => tx.id === txId);
+      if (!t) return;
+      t.status = "lost";
+      t.confirmedDate = iso(startOfToday());
+      itemById(t.itemId).status = "lost";
+      renderAll();
+      showToast("Item marked lost.");
+    }
+
+    function addItem(event) {
+      event.preventDefault();
+      const newItem = {
+        id: `i${Date.now()}`,
+        name: document.getElementById("itemName").value.trim(),
+        category: document.getElementById("itemCategory").value,
+        icon: document.getElementById("itemEmoji").value.trim() || "📦",
+        lenderId: currentUserId,
+        status: "available",
+        maxDays: Number(document.getElementById("maxDays").value),
+        description: document.getElementById("itemDescription").value.trim()
+      };
+      state.items.push(newItem);
+      event.target.reset();
+      document.getElementById("maxDays").value = "3";
+      renderAll();
+      showToast("Item listed successfully.");
+      showView("profile");
+    }
+
+    function renderProfile() {
+      const listed = state.items.filter(i => i.lenderId === currentUserId).length;
+      const returned = state.transactions.filter(t => t.status === "returned" && (t.borrowerId === currentUserId || t.lenderId === currentUserId)).length;
+      const active = state.transactions.filter(t => ["active", "pending_return"].includes(t.status) && (t.borrowerId === currentUserId || t.lenderId === currentUserId)).length;
+      const closed = state.transactions.filter(t => ["returned", "late", "lost", "denied"].includes(t.status) && (t.borrowerId === currentUserId || t.lenderId === currentUserId));
+
+      document.getElementById("profileStats").innerHTML = `
+        <div class="stat"><strong>4.9</strong><span>Trust rating</span></div>
+        <div class="stat"><strong>${listed}</strong><span>Items listed</span></div>
+        <div class="stat"><strong>${active}</strong><span>Active deals</span></div>
+      `;
+
+      document.getElementById("historyList").innerHTML = closed.length ? closed.map(t => {
+        const item = itemById(t.itemId);
+        const role = t.borrowerId === currentUserId ? "Borrowed" : "Lent";
+        return `
+          <div class="history-row">
+            <div><strong>${item.icon} ${item.name}</strong><br><span class="meta">${role} · Due ${niceDate(t.dueDate)}</span></div>
+            <div class="meta">With ${t.borrowerId === currentUserId ? userById(t.lenderId).name : userById(t.borrowerId).name}</div>
+            <div>${statusLabel(t.status)}</div>
+          </div>
+        `;
+      }).join("") : `<div class="empty">No closed transactions yet. Try accepting, returning, or marking an item lost.</div>`;
+    }
+
+    function resetDemo() {
+      state = initialData();
+      renderAll();
+      showToast("Demo reset.");
+    }
+
+    document.getElementById("requestModal").addEventListener("click", (event) => {
+      if (event.target.id === "requestModal") closeModal();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
